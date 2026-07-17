@@ -1,0 +1,22 @@
+# =============================================================
+# booking 测试数据（数据驱动）
+# 每项即一个完整的 booking 创建 body，用于 CRUD 参数化
+# 新增场景只需在此追加一组，无需改任何代码
+# =============================================================
+- firstname: Jim
+  lastname: Brown
+  totalprice: 111
+  depositpaid: true
+  bookingdates:
+    checkin: "2025-01-01"
+    checkout: "2025-01-05"
+  additionalneeds: Breakfast
+
+- firstname: Kou
+  lastname: Dou
+  totalprice: 222
+  depositpaid: false
+  bookingdates:
+    checkin: "2025-02-10"
+    checkout: "2025-02-15"
+  additionalneeds: Dinner

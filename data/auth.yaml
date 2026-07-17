@@ -1,0 +1,16 @@
+# =============================================================
+# 登录测试数据（数据驱动）
+# 正确组用于 token 提取；错误组用于验证"失败用例 + allure.attach"
+# 新增账号只需在此追加一组，无需改任何代码
+# =============================================================
+- username: admin
+  password: password123
+  env: mock
+  desc: "正确账号，应返回 token"
+  expect_fail: false
+
+- username: admin
+  password: wrong_password_123
+  env: mock
+  desc: "错误密码，验证失败用例 + allure.attach"
+  expect_fail: true

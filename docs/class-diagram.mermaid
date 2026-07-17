@@ -1,0 +1,80 @@
+classDiagram
+    %% ===== 配置层 =====
+    class ConfigManager {
+        +str env
+        +dict config_data
+        +__init__(env: str)
+        +get_base_url() str
+        +get_db_config() dict
+        +get_env() str
+    }
+
+    %% ===== 公共工具层 =====
+    class LogUtil {
+        +str name
+        +str log_dir
+        +logging.Logger logger
+        +__init__(name: str, log_dir: str)
+        +get_logger() Logger
+        -_init_handlers()
+    }
+    class YamlUtil {
+        +load_yaml(path: str) dict
+        +load_yaml_cases(path: str) list
+    }
+    class RandomUtil {
+        +random_string(length: int) str
+        +random_int(min_v: int, max_v: int) int
+        +random_booking_data() dict
+    }
+    class DbUtil {
+        +str host
+        +int port
+        +str user
+        +str password
+        +str db
+        +connect()
+        +query(sql: str, params) list
+        +execute(sql: str, params)
+        +close()
+    }
+    class ExcelUtil {
+        +read_excel(path: str, sheet_name: str) list
+    }
+    class TokenContext {
+        +str token
+        +datetime expires_at
+        +set_token(token: str, ttl: int)
+        +get_token() str
+        +is_valid() bool
+    }
+
+    %% ===== 接口客户端 + API 封装 =====
+    class RequestClient {
+        +str base_url
+        +int timeout
+        +request(method: str, path: str, token: str, json: dict, params: dict) Response
+        +get(path, token, **kw) Response
+        +post(path, token, **kw) Response
+        +put(path, token, **kw) Response
+        +delete(path, token, **kw) Response
+    }
+    class AuthApi {
+        +auth_login(client: RequestClient, username: str, password: str) Response
+    }
+    class BookingApi {
+        +create_booking(client: RequestClient, token: str, data: dict) Response
+        +get_booking(client: RequestClient, token: str, booking_id: int) Response
+        +update_booking(client: RequestClient, token: str, booking_id: int, data: dict) Response
+        +delete_booking(client: RequestClient, token: str, booking_id: int) Response
+    }
+
+    %% ===== 关系 =====
+    ConfigManager ..> RequestClient : 提供 base_url
+    RequestClient ..> TokenContext : 读取 token 拼 headers
+    RequestClient <.. AuthApi : 使用
+    RequestClient <.. BookingApi : 使用
+    TokenContext <.. BookingApi : 注入 token
+    LogUtil <.. ConfigManager : 记录配置加载
+    LogUtil <.. RequestClient : 记录每次请求
+    LogUtil <.. DbUtil : 记录 SQL

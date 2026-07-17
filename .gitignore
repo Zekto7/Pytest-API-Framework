@@ -1,0 +1,19 @@
+# ===== Python 缓存 / 环境 =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+env/
+.idea/
+.vscode/
+
+# ===== 测试跑出来的产物（目录结构靠 .gitkeep 保留）=====
+logs/*
+!logs/.gitkeep
+reports/*
+!reports/.gitkeep
+
+# ===== 日志文件 =====
+*.log

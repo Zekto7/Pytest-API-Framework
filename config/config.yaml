@@ -1,0 +1,43 @@
+# =============================================================
+# 多环境配置文件
+# 通过 pytest --env=<环境名> 切换，环境名需对应 environments 下的 key
+# 改环境只改这里，不用动任何代码（配置与代码解耦）
+# =============================================================
+
+# 默认环境（conftest 中 pytest_addoption 的默认值）
+default_env: "mock"
+
+environments:
+  # 默认靶场：Restful-booker 公开示例 API（无需鉴权注册，直接可用）
+  restful-booker:
+    base_url: "https://restful-booker.herokuapp.com"
+    description: "默认靶场：Restful-booker 公开示例 API"
+    # 数据库配置占位：靶场无公开 DB，这里仅预留，真实项目替换为可达库即可
+    db:
+      host: "127.0.0.1"
+      port: 3306
+      user: "root"
+      password: "password123"
+      db: "restful_booker"
+
+  # 本地 mock 环境：零依赖内存服务，pytest 默认跑它（100% 稳定，不依赖外网）
+  mock:
+    base_url: "http://127.0.0.1:5000"
+    description: "本地 mock 服务（python mock_server.py 启动，运行 100% 稳定）"
+    db:
+      host: "127.0.0.1"
+      port: 3306
+      user: "root"
+      password: "password123"
+      db: "mock_db"
+
+  # 预留第二环境（占位，请按需替换为真实地址）
+  prod:
+    base_url: "https://your-prod-api.example.com"
+    description: "预留生产环境（占位，请替换为真实地址）"
+    db:
+      host: "127.0.0.1"
+      port: 3306
+      user: "root"
+      password: "change_me"
+      db: "prod_db"

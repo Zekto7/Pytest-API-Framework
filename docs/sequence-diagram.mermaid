@@ -1,0 +1,54 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant Pytest as pytest runner
+    participant Conf as conftest.py
+    participant Cfg as ConfigManager
+    participant Log as LogUtil(logger)
+    participant Auth as auth_api.auth_login
+    participant BK as booking_api
+    participant TC as TokenContext
+    participant RB as Restful-booker
+    participant AL as Allure
+
+    User->>Pytest: pytest testcases/ --alluredir=./reports --env=restful-booker
+    Pytest->>Conf: 加载 pytest.ini + pytest_addoption(--env)
+    Conf->>Cfg: ConfigManager(env) 读取 config/config.yaml
+    Cfg-->>Conf: 返回 base_url
+    Conf->>Log: 初始化 LogUtil → logs/test_YYYYMMDD.log
+    Note over Pytest,Conf: parametrize 读取 data/*.yaml 测试数据
+    Pytest->>Conf: auth_token fixture(scope=session)
+    Conf->>Auth: auth_login(client, username, password)
+    Auth->>RB: POST /auth
+    RB-->>Auth: {token}
+    Auth->>TC: set_token(token)
+    Auth-->>Conf: 返回 requests.Response
+    Conf-->>Pytest: auth_token = TokenContext(已含 token)
+    loop 每组 booking 参数 (来自 data/booking.yaml)
+        Pytest->>BK: create_booking(client, token, data)
+        BK->>RB: POST /booking
+        RB-->>BK: {bookingid}
+        BK-->>Pytest: Response
+        Pytest->>AL: allure.step("创建 booking") 并断言
+        Pytest->>BK: get_booking(client, token, booking_id)
+        BK->>RB: GET /booking/{id}
+        RB-->>BK: Response
+        BK-->>Pytest: Response
+        Pytest->>AL: allure.step("查询 booking") 并断言
+        Pytest->>BK: update_booking(client, token, booking_id, data)
+        BK->>RB: PUT /booking/{id}
+        RB-->>BK: Response
+        BK-->>Pytest: Response
+        Pytest->>AL: allure.step("修改 booking") 并断言
+        Pytest->>BK: delete_booking(client, token, booking_id)
+        BK->>RB: DELETE /booking/{id}
+        RB-->>BK: Response(201)
+        BK-->>Pytest: Response
+        Pytest->>AL: allure.step("删除 booking") 并断言
+        alt 任意断言失败
+            Pytest->>AL: allure.attach(请求URL/请求体/响应体)
+        end
+        Pytest->>Log: 记录 请求URL/入参/响应码/断言结果
+    end
+    Pytest->>AL: 写出 Allure 结果到 reports/
+    User->>AL: allure serve ./reports 查看 HTML 报告
